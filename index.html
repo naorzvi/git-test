@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ה׳לא׳ דייט של נאור ושחר</title>
+  <style>
+    :root { --bg1:#fff1f5; --bg2:#f5f3ff; --card:#ffffffdd; --text:#2d1b2e; --accent:#ec4899; --accent2:#a855f7; }
+    body{margin:0;font-family: "Segoe UI",Arial,sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2));min-height:100vh;color:var(--text);display:flex;align-items:center;justify-content:center;padding:20px}
+    .app{width:min(900px,100%);background:var(--card);backdrop-filter: blur(8px);border-radius:24px;box-shadow:0 20px 50px #00000015;padding:24px}
+    h1{margin:0 0 6px;text-align:center}.sub{text-align:center;opacity:.8;margin-bottom:16px}
+    .turn{display:flex;justify-content:center;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+    .player{padding:8px 14px;border-radius:999px;background:#fff;border:1px solid #eee;font-weight:700}
+    .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0 16px}
+    button{border:none;border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:700;background:#fff;box-shadow:0 6px 16px #00000010}
+    button:hover{transform:translateY(-1px)}
+    .primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff}
+    .spicy{background:linear-gradient(90deg,#f97316,#ef4444);color:#fff}
+    .question{min-height:130px;background:#fff;border:1px solid #f1e8f0;border-radius:16px;padding:20px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.35rem;line-height:1.5}
+    .meta{display:flex;justify-content:space-between;margin-top:8px;font-size:.9rem;opacity:.75}
+  </style>
+</head>
+<body>
+<div class="app">
+  <h1>ה׳לא׳ דייט של נאור ושחר 💗</h1>
+  <div class="sub">משחק תורות קליל, רומנטי וקצת חברי. בוחרים קטגוריה ומקבלים שאלה אקראית.</div>
+
+  <div class="turn">
+    <span>התור של:</span>
+    <span class="player" id="currentPlayer">נאור</span>
+    <button id="switchTurn">העבר תור</button>
+  </div>
+
+  <div class="controls" id="categoryButtons"></div>
+  <button class="primary" id="randomAny">שאלה אקראית מכל הקטגוריות</button>
+
+  <div class="question" id="questionBox">לחצו על קטגוריה כדי להתחיל ✨</div>
+  <div class="meta"><span id="categoryLabel">קטגוריה: —</span><span id="counter">שאלות שנשלפו: 0</span></div>
+</div>
+<script>
+const players = ["נאור", "שחר"];
+let current = 0, count = 0;
+const questions = {
+"פתיחה קלילה": ["מה הדבר הכי טוב שקרה לך השבוע?","איך היית מדרג/ת את היום שלך מ־1 עד 10 ולמה?","מה הדבר האחרון שגרם לך לצחוק באמת?","מה הווייב שלך היום — רגוע, כאוטי, עייף, אנרגטי?","אם הדייט הזה היה פרק בסדרה, איך היו קוראים לו?","מה הדבר הכי קטן שיכול לשפר לך יום?","אם היית צריך/ה לתאר את עצמך היום באימוג׳י אחד, איזה?","מה משפט שהיית רוצה שמישהו יגיד לך היום?","מה הדבר הכי לא חשוב שממש חשוב לך?","איזה דבר קטן עושה לך מצב רוח טוב באופן לא פרופורציונלי?"],
+"אוכל וסושי": ["מה המאכל שאת/ה יכול/ה לאכול כל יום בלי להימאס?","מה המאכל שהכי מנחם אותך?","מתוק או מלוח?","מה יותר חשוב במסעדה — אוכל טוב או אווירה טובה?","יש לך guilty pleasure באוכל?","מה הארוחה המושלמת לדייט מבחינתך?","את/ה טוב/ה במטבח או רק טוב/ה בלהזמין?","אם היינו פותחים מסעדה, איזה קונספט היה לה?","מה המאכל שהיית בוחר/ת לאכול אחרי יום קשה?"],
+"ילדות ונוסטלגיה": ["איך היית כילד/ה?","מה הזיכרון הכי מתוק שלך מהילדות?","מי היה/הייתה הקראש הראשון/ה שלך?","מה חשבת שתהיה כשתהיה גדול/ה?","איזה שיר מחזיר אותך מיד לילדות?","אם היית פוגש/ת את עצמך בגיל 10, מה היית אומר/ת?"],
+"מוזיקה/סרטים/סדרות": ["מה השיר שאת/ה חורש/ת עליו עכשיו?","מה הסרט שאת/ה יכול/ה לראות שוב ושוב?","מה הסדרה הכי טובה שראית?","קומדיה, מתח, דרמה או דוקו?","אם החיים שלך היו ז׳אנר, איזה ז׳אנר הם היו?","אם היית צריך/ה להמליץ לי על סרט אחד — מה היית בוחר/ת?"],
+"מה היית מעדיף/ה": ["לדעת לעוף או להיות בלתי נראה/ית?","לחזור לעבר או לקפוץ לעתיד?","דייט ספונטני או דייט מתוכנן?","יום בלי מוזיקה או יום בלי לדבר?","להיות מצחיק/ה יותר או חכם/ה יותר?","לקבל תשובה לכל שאלה או יכולת לשכוח כל דבר כואב?"],
+"מצחיקות ומוזרות": ["מה הכישרון הכי חסר תועלת שלך?","מה הדבר הכי מוזר שחיפשת בגוגל?","מה הדבר הכי ילדותי שאת/ה עדיין עושה?","איזה מקצוע היית עושה גרוע במיוחד?","מה הכינוי הכי מוזר שהיה לך?"],
+"טיולים והרפתקאות": ["מה המקום הכי יפה שהיית בו?","לאן היית טס/ה מחר בבוקר?","את/ה יותר בטן־גב או מסלולים?","מה החופשה הכי טובה שהייתה לך?","אם היינו מתכננים דייט שני כטיול קטן — לאן היינו הולכים?"],
+"אופי ואישיות": ["מה אנשים בדרך כלל לא מבינים עליך בהתחלה?","מה מרגיע אותך?","מה מחמאה שתמיד כיף לך לקבל?","מה סימן שאת/ה מרגיש/ה בנוח ליד מישהו?","מה הדבר שגורם לך מהר מאוד לחבב מישהו?"],
+"שגרה וסגנון חיים": ["איך נראה יום מושלם שלך?","את/ה טיפוס של בוקר או לילה?","מה הדבר הראשון שאת/ה עושה בבוקר?","מה עושה לך תחושת החיים טובים?","מה הדבר שהיית רוצה שיהיה לך יותר ממנו בחיים?"],
+"חלומות ושאיפות": ["מה משהו שתמיד רצית לנסות ועדיין לא ניסית?","איזה כישרון היית רוצה ללמוד?","מה חלום גדול שיש לך?","אם כסף לא היה שיקול, מה היית עושה?","מה הרפתקה שהיית רוצה לחוות פעם אחת בחיים?"],
+"בחירה מהירה": ["ים או מדבר?","כלב או חתול?","סרט בבית או קולנוע?","עיר או טבע?","להכיר לאט או להיסחף מהר?"],
+"סוף הדייט": ["מה היה הרגע הכי כיפי בדייט עד עכשיו?","מה הפתיע אותך בי?","מה הדבר שהכי גרם לך לצחוק הערב?","איזה דייט שני היה מתאים לנו?","ומה הציון שלך לשיחה?"],
+"ספייסי קל 🔥": ["מה הדבר הראשון ששמת לב אליו אצלי?","איזה וייב אני משדר לך?","מה לדעתך הדבר הכי מושך בי עד עכשיו?","מה יותר חשוב לך בהתחלה — משיכה או שיחה טובה?","מה סימן שיש כימיה טובה?","מה הדרך הכי טובה להתחיל איתך?","מה יותר עובד עלייך — מחמאה ישירה או עקיצה מצחיקה?","מה בעינייך הופך דייט מ’נחמד‘ ל’יש פה משהו‘?","מה הדבר הראשון שאת שמה לב אליו פיזית אצל מישהו?","מה הדבר שהכי יגרום לך לרצות דייט שני?","מה מפחיד אותך בתחילת קשר, אם בכלל?","מה עושה לך תחושה של ‘אני יכולה להיות אני’?"],
+};
+
+const categoryButtons = document.getElementById('categoryButtons');
+const questionBox = document.getElementById('questionBox');
+const categoryLabel = document.getElementById('categoryLabel');
+const counter = document.getElementById('counter');
+
+function randomFrom(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function drawQuestion(category){
+  const q = randomFrom(questions[category]);
+  questionBox.textContent = q;
+  categoryLabel.textContent = `קטגוריה: ${category}`;
+  count++; counter.textContent = `שאלות שנשלפו: ${count}`;
+}
+
+Object.keys(questions).forEach(cat => {
+  const b = document.createElement('button');
+  b.textContent = cat;
+  if(cat.includes('ספייסי')) b.classList.add('spicy');
+  b.onclick = () => drawQuestion(cat);
+  categoryButtons.appendChild(b);
+});
+
+document.getElementById('randomAny').onclick = () => {
+  const cat = randomFrom(Object.keys(questions));
+  drawQuestion(cat);
+};
+
+document.getElementById('switchTurn').onclick = () => {
+  current = (current + 1) % players.length;
+  document.getElementById('currentPlayer').textContent = players[current];
+};
+</script>
+</body>
+</html>
