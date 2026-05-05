@@ -1,1 +1,1 @@
-hello world
+Open index.html in your browser.
